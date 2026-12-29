@@ -93,3 +93,16 @@ jobs:
             -scheme "$SCHEME" -configuration "$CONFIG" \
             -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO
+
+      # A release is built with other settings than the steps above: Release instead of Debug,
+      # and for both kinds of Mac. Whatever goes wrong only there should show up here, on a
+      # push, and not in an app that people already have. Keep the options the same as in
+      # release.yml.
+      - name: Archive like a release, for Apple silicon and Intel
+        run: |
+          xcodebuild archive \
+            -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+          scripts/check-universal.sh "$RUNNER_TEMP/app.xcarchive/Products/Applications/Nockerl Voice.app"

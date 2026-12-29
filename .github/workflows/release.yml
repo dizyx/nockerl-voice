@@ -109,9 +109,13 @@ jobs:
         run: xcodegen generate
 
       - name: Archive (Developer ID, hardened runtime)
+        # The -destination is what makes this app run on Intel Macs, too. Without it, Xcode
+        # takes the first one it finds, "My Mac, arm64", and builds for nothing else. That is
+        # how 1.0.18 went out for Apple silicon only.
         run: |
           xcodebuild archive \
             -scheme "$SCHEME" -configuration "$CONFIG" \
+            -destination 'generic/platform=macOS' \
             -archivePath "$RUNNER_TEMP/$APP_SLUG.xcarchive" \
             MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
             CURRENT_PROJECT_VERSION="${{ steps.ver.outputs.build }}" \
@@ -125,6 +129,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/export"
           cp -R "$RUNNER_TEMP/$APP_SLUG.xcarchive/Products/Applications/$APP_NAME.app" "$RUNNER_TEMP/export/"
+          # Before anything is sent to Apple or published.
+          scripts/check-universal.sh "$RUNNER_TEMP/export/$APP_NAME.app"
 
       - name: Re-sign Sparkle's nested helpers with the Developer ID
         run: |
