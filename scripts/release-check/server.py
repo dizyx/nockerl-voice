@@ -3,8 +3,9 @@
 usage: server.py <port> <answer> <file for the last request>
 """
 import json
+import socketserver
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 port, answer, last_request = int(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
@@ -27,4 +28,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply({"text": answer})
 
 
-HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+# Not HTTPServer: that one looks up the name of the machine, and for that macOS asks whether Python
+# may look for devices on the local network. The question would lie on top of ours.
+socketserver.TCPServer.allow_reuse_address = True
+socketserver.TCPServer(("127.0.0.1", port), Handler).serve_forever()
