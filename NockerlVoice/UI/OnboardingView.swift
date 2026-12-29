@@ -58,10 +58,11 @@ struct OnboardingView: View {
                     // in the same window, so leaving this one green while they went cyan would
                     // read as two different kinds of success on one screen.
                     Label("All set. You're ready to dictate.", systemImage: "checkmark.circle.fill")
+                        .nockerlType(.bodyMedium)
                         .foregroundStyle(palette.accentPrimary)
                 } else {
                     // Quietest tier: the escape hatch, disappears once granted.
-                    NockerlButton("Quit & Reopen", variant: .ghost, size: .sm) {
+                    NockerlButton("Quit & reopen", variant: .ghost, size: .sm) {
                         permissions.relaunchApp()
                     }
                     .help("A new grant only takes effect once the app is restarted.")

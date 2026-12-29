@@ -75,7 +75,7 @@ private struct SetAsDefaultCard: View {
         NockerlFormSection("Default") {
             VStack(alignment: .leading, spacing: NockerlSpace.space2) {
                 HStack(spacing: 6) {
-                    Text("Set as default").foregroundStyle(palette.onCard)
+                    Text("Set as default").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                     Spacer()
                     Toggle("", isOn: Binding(
                         get: { settings.defaultEngine == engine },
@@ -116,7 +116,7 @@ private struct KeychainKeyField: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(savedTitle).nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                         Text("Stored in your Keychain, on this device.")
-                            .font(.system(size: NockerlFontSize.size12, weight: .light))
+                            .nockerlType(.bodySmall)
                             .foregroundStyle(palette.onCanvasMuted)
                     }
                     Spacer(minLength: NockerlSpace.space2)
@@ -136,6 +136,7 @@ private struct KeychainKeyField: View {
                 HStack(spacing: NockerlSpace.space2) {
                     SecureField(editing ? "New \(title)" : title, text: $keyInput)
                         .textFieldStyle(.plain)
+                        .nockerlType(.bodyMedium)
                         .foregroundStyle(palette.onCanvas)
                         .nockerlFieldWell()
                     NockerlDesign.NockerlIconButton(systemName: "checkmark", label: "Save key", density: .compact) {
@@ -256,7 +257,7 @@ private struct ZDRToggleCard: View {
             headerAccessory: AnyView(NockerlInfoTip(text: "Zero data retention means the provider does not store your audio. Leave it on to only use providers that guarantee it; turn it off to allow any provider, in which case your audio may be retained."))
         ) {
             HStack(spacing: 6) {
-                Text("Require zero data retention").foregroundStyle(palette.onCard)
+                Text("Require zero data retention").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                 Spacer()
                 Toggle("", isOn: $settings.requireZDR).labelsHidden().toggleStyle(.nockerl)
             }

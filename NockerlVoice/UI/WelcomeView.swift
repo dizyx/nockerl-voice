@@ -230,7 +230,7 @@ struct WelcomeView: View {
                 // front, which is exactly the moment someone returns from System Settings,
                 // so the button lights up on its own. And Re-check is on step 1's title
                 // line, in view, as the manual fallback.
-                NockerlButton("Get Started", variant: .primary, size: .lg) {
+                NockerlButton("Get started", variant: .primary, size: .lg) {
                     attemptFinish()
                 }
                 .disabled(!missingRequiredGrants.isEmpty)

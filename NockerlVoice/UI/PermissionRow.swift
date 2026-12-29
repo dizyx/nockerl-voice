@@ -95,7 +95,7 @@ struct PermissionRow: View {
 
     /// Once a prompt has been denied macOS will not show it again, so the button stops
     /// claiming it can grant anything and says where it actually goes.
-    private var actionLabel: String { denied ? "Open Settings" : "Grant" }
+    private var actionLabel: String { denied ? "Open settings" : "Grant" }
 
     /// .tertiary (outlined cyan): a per-row action. Several can be on screen at once, and
     /// .primary is one per surface, so it is not legal here.

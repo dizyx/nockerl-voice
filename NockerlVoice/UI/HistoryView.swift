@@ -43,7 +43,7 @@ struct HistorySection: View {
             HStack(spacing: NockerlSpace.space2) {
                 searchBar
                 if !records.isEmpty {
-                    NockerlButton("Clear All", variant: .destructive, size: .sm) { confirmClear = true }
+                    NockerlButton("Clear all", variant: .destructive, size: .sm) { confirmClear = true }
                         .confirmationDialog(
                             "Delete all \(records.count) transcriptions? This removes them from disk and can't be undone.",
                             isPresented: $confirmClear, titleVisibility: .visible

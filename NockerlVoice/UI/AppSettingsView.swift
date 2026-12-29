@@ -50,7 +50,7 @@ struct AppSettingsSection: View {
 
                     NockerlFormSection("Startup") {
                         HStack(spacing: 6) {
-                            Text("Launch at login").foregroundStyle(palette.onCard)
+                            Text("Launch at login").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                             NockerlInfoTip(text: "Start Nockerl Voice automatically when you log in, so the dictation hotkey is always ready.")
                             Spacer()
                             // Native Toggle keeps switch role/value/
@@ -70,7 +70,7 @@ struct AppSettingsSection: View {
 
                     NockerlFormSection("Updates") {
                         HStack(spacing: 6) {
-                            Text("Check for updates automatically").foregroundStyle(palette.onCard)
+                            Text("Check for updates automatically").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                             NockerlInfoTip(text: "Look for a new version in the background. This contacts the Nockerl update feed and sends nothing about you or your dictation.")
                             Spacer()
                             // Bound straight to the @Published preference, unlike Launch at
