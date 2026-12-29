@@ -1,5 +1,4 @@
 import XCTest
-@testable import NockerlVoice
 
 /// The "one default engine" rules (auto-promote on save, manual switch, demote on
 /// de-configure). Pure transitions, no UserDefaults or Keychain.
