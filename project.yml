@@ -47,11 +47,11 @@ settings:
 # dependency from its public repository. SwiftPM resolves it on the first build,
 # so no sibling checkout is needed. Bump the version here to take a new release.
 #
-# EXACT, not `from:`. The generated project is git-ignored and so is Package.resolved, so
-# nothing else records which version a build used. With `from:`, CI and the release
-# workflow took whatever was newest that day while a Mac kept the version it had resolved
-# first, so the app that was tested and the app that shipped could look different. With an
-# exact version, a commit builds the same app everywhere.
+# ALL THREE ARE EXACT, not `from:`. The generated project is git-ignored and so is
+# Package.resolved, so nothing else records which version a build used. With `from:`, CI and
+# the release workflow took whatever was newest that day while a Mac kept the version it had
+# resolved first, so the app that was tested and the app that shipped were not the same.
+# With exact versions, a commit builds the same app everywhere.
 packages:
   NockerlDesign:
     url: https://github.com/dizyx/nockerl-design.git
@@ -61,16 +61,19 @@ packages:
   # app being open-source. See THIRD-PARTY-LICENSES.md.
   swift-lame:
     url: https://github.com/Phisto/swift-lame
-    from: "3.100.0"
+    exactVersion: "3.100.0"
   # Sparkle: the standard updater for notarized, directly-distributed Mac apps.
   # The Mac App Store is not an option (the global hotkey and paste insertion require an
   # un-sandboxed app, which MAS forbids), so Sparkle handles over-the-air updates. The
-  # feed lives on nockerl.ai; DMG assets stay on GitHub Releases. Pinned at 2.9.5, the
-  # current stable, because it carries a symlink-handling security fix; `from:` allows
-  # later 2.x but never resolves below that fix.
+  # feed lives on nockerl.ai; DMG assets stay on GitHub Releases.
+  #
+  # 2.9.6 is what 1.0.17 shipped with. The Sparkle inside a release is what installs every
+  # release after it, so if a new version of it does not get along with our own update
+  # interface, no update can repair that. Take a newer one on purpose, in a release of its
+  # own, and prove first that one build really updates itself to the next.
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    from: "2.9.5"
+    exactVersion: "2.9.6"
 targets:
   NockerlVoice:
     type: application
