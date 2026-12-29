@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   build-test:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       SCHEME: NockerlVoice      # the PRODUCTION scheme ('s NockerlVoice-Dev is NOT built here)
       CONFIG: Debug             # production Debug config (fast, assertions on; matches the scheme's test action)
@@ -47,16 +47,19 @@ jobs:
       # project 'NockerlVoice.xcodeproj'". That message names the project rather than the
       # toolchain, which is why it read like a rename problem rather than a missing step.
       #
-      # The runner image ships several Xcodes and defaults to an older one. xcodegen emits
-      # project format 77, which needs Xcode 16 or newer, so an older default cannot read
-      # the project it just generated. The release workflow kept its copy of this step,
-      # which is exactly why releases stayed green while CI went red.
-      - name: Select the newest installed Xcode
+      # The runner image ships several Xcodes. xcodegen emits project format 77, which needs
+      # Xcode 16 or newer. The release workflow kept its copy of this step, which is exactly
+      # why releases stayed green while CI went red.
+      #
+      # A FIXED version, not the newest, and the same one as in release.yml. macOS decides by
+      # the SDK an app was linked with whether its windows, popovers and dialogs get the look
+      # of macOS 26. So "the newest" changes how the app looks on the day the image gets a
+      # new Xcode. Moving to Xcode 26 is a change of its own, with a look at the result.
+      - name: Select Xcode 16.4
         run: |
-          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$LATEST" ]; then echo "No Xcode_*.app found on the runner" >&2; exit 1; fi
-          echo "Selected $LATEST"
-          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
+          XCODE=/Applications/Xcode_16.4.app
+          if [ ! -d "$XCODE" ]; then echo "::error::$XCODE is not on this runner image. Installed:" >&2; ls -d /Applications/Xcode*.app >&2; exit 1; fi
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
 
       # A conflicted merge can reach a branch when a push is chained after a
       # `git merge` that failed: the merge stops, the push still runs, and the

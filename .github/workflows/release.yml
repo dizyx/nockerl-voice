@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       SCHEME: NockerlVoice
       # The bundle name as a user reads it. Every path built from it is quoted, because
@@ -53,15 +53,16 @@ jobs:
           # release could look older than the build it was meant to replace.
           fetch-depth: 0
 
-      - name: Select the newest installed Xcode
-        # The runner image ships several Xcodes and defaults to an older one.
-        # xcodegen emits project format 77, which needs Xcode 16 or newer, so pick
-        # the newest available rather than pinning a version the image may drop.
+      - name: Select Xcode 16.4
+        # A FIXED version, not the newest, and the same one as in ci.yml. macOS decides by
+        # the SDK an app was linked with whether its windows, popovers and dialogs get the
+        # look of macOS 26, so "the newest" would change how the app looks on the day the
+        # image gets a new Xcode. xcodegen emits project format 77, which needs Xcode 16 or
+        # newer. Moving to Xcode 26 is a change of its own, with a look at the result.
         run: |
-          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$LATEST" ]; then echo "No Xcode_*.app found on the runner" >&2; exit 1; fi
-          echo "Selected $LATEST"
-          echo "DEVELOPER_DIR=$LATEST/Contents/Developer" >> "$GITHUB_ENV"
+          XCODE=/Applications/Xcode_16.4.app
+          if [ ! -d "$XCODE" ]; then echo "::error::$XCODE is not on this runner image. Installed:" >&2; ls -d /Applications/Xcode*.app >&2; exit 1; fi
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Derive version
         id: ver
