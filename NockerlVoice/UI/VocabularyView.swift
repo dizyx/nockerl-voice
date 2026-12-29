@@ -89,7 +89,7 @@ struct VocabularyView: View {
         return HStack(spacing: NockerlSpace.space1) {
             TextField("Add word", text: $newWordDraft)
                 .textFieldStyle(.plain)
-                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .frame(width: 120)
                 .focused($addWordFocused)
                 .onSubmit(commitNewWord)
@@ -282,7 +282,7 @@ private struct MisspellingEditor: View {
         return HStack(spacing: NockerlSpace.space1) {
             TextField("Add misspelling", text: $newMisspelling)
                 .textFieldStyle(.plain)
-                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .frame(width: 110)
                 .onSubmit(add)
             Button(action: add) {
@@ -321,7 +321,7 @@ private struct MisspellingChip: View {
         let palette = NockerlPalette.resolve(colorScheme)
         return HStack(spacing: NockerlSpace.space1) {
             Text(text)
-                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .foregroundColor(palette.onCard)
                 .lineLimit(1)
                 .truncationMode(.tail)

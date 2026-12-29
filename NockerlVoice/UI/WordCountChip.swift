@@ -40,10 +40,10 @@ struct WordCountChip: View {
     private var chip: some View {
         let palette = NockerlPalette.resolve(colorScheme)
         let fill: Color = selected ? palette.accentPrimary : palette.accentPrimarySoft
-        let ink: Color = selected ? palette.onAccent : palette.accentPrimary
+        let ink: Color = selected ? palette.onAccent : palette.softInk(palette.accentPrimary)
         return HStack(spacing: NockerlSpace.space2) {
             Text(word)
-                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .foregroundColor(ink)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -52,7 +52,7 @@ struct WordCountChip: View {
                 .fill(ink.opacity(0.3))
                 .frame(width: 1, height: NockerlFontSize.size12)
             Text("\(count)")
-                .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .foregroundColor(ink.opacity(0.75))
         }
         .padding(.horizontal, NockerlSpace.space3)

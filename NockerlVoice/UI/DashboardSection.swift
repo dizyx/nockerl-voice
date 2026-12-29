@@ -200,9 +200,9 @@ struct DashboardSection: View {
         let words = WordFrequency.topWords(in: records.map(\.text), limit: 8)
         return NockerlCard(elevation: .level2, gradient: true) {
             VStack(alignment: .leading, spacing: NockerlSpace.space2) {
-                // Same eyebrow recipe as the stat tiles + the chart header.
+                // The same role as the stat tiles and the chart header.
                 Text("Most frequent words")
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .nockerlType(.eyebrow)
                     .textCase(.uppercase)
                     .foregroundStyle(palette.onCardMuted)
                 Group {
@@ -255,11 +255,10 @@ struct DashboardSection: View {
         // Default false = byte-identical flat fill.
         return NockerlCard(elevation: .level2, gradient: true) {
             VStack(alignment: .leading, spacing: NockerlSpace.space2) {
-                // EXACTLY the stat-card label recipe (NockerlStatCard.swift:155-157):
-                // Outfit size12/.medium + uppercase + onCardMuted, so the chart header reads
-                // as a peer of the tiles above it. "last 30 days" dropped: the x-axis says so.
+                // The same role as the label of a stat card, so the chart header reads as a peer
+                // of the tiles above it. "last 30 days" dropped: the x-axis says so.
                 Text("Transcriptions")
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .nockerlType(.eyebrow)
                     .textCase(.uppercase)
                     .foregroundStyle(palette.onCardMuted)
 

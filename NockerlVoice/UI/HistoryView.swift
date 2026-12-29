@@ -402,7 +402,7 @@ struct HistorySection: View {
                 // text selection across the transcript. Not worth it for a reading aid.
                 var chip = AttributedString("\u{2009}\(parts.label)\u{2009}")
                 chip.backgroundColor = palette.accentPrimarySoft
-                chip.foregroundColor = palette.accentPrimary
+                chip.foregroundColor = palette.softInk(palette.accentPrimary)
                 out.append(chip)
                 out.append(AttributedString(parts.rest))
             } else {

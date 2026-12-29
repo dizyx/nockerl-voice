@@ -328,7 +328,7 @@ private struct CloudPickers: View {
         VStack(alignment: .leading, spacing: NockerlSpace.space3) {
             VStack(alignment: .leading, spacing: NockerlSpace.space1) {
                 Text("Model".uppercased())
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .nockerlType(.eyebrow)
                     .foregroundStyle(palette.onCanvasMuted)
                 NockerlSelect(
                     options: modelOptions,
@@ -352,7 +352,7 @@ private struct CloudPickers: View {
             }
             VStack(alignment: .leading, spacing: NockerlSpace.space1) {
                 Text("Provider".uppercased())
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .nockerlType(.eyebrow)
                     .foregroundStyle(palette.onCanvasMuted)
                 NockerlSelect(
                     options: providerOptions,

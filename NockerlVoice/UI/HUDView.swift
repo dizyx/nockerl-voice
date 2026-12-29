@@ -136,7 +136,7 @@ struct HUDView: View {
                     .font(.system(size: NockerlFontSize.size12, weight: .semibold))
                     .foregroundStyle(palette.accentPrimary)
                 Text(message)
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                     .foregroundStyle(palette.onCard)
             }
         case .cancelled:
@@ -145,7 +145,7 @@ struct HUDView: View {
                     .font(.system(size: NockerlFontSize.size12, weight: .semibold))
                     .foregroundStyle(palette.statusError)
                 Text("Cancelled")
-                    .font(.nockerl(size: NockerlFontSize.size12, weight: .medium))
+                    .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                     .foregroundStyle(palette.onCard)
             }
         default:
