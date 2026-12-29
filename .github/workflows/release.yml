@@ -45,7 +45,9 @@ jobs:
       APP_SLUG: NockerlVoice
       CONFIG: Release
     steps:
-      - uses: actions/checkout@v4
+      # The actions here are pinned to a commit and not to a tag, because this job holds the
+      # signing keys, and whoever owns a tag can move it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # FULL history, because the build number is the commit count. checkout defaults
           # to a depth of 1, which would make `git rev-list --count HEAD` return 1 for
@@ -86,8 +88,19 @@ jobs:
           echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Install tools
-        run: brew install xcodegen create-dmg
+      - name: Install XcodeGen 2.49.1
+        # A FIXED version with its checksum, like everything else in this build. XcodeGen writes the
+        # project file, and with it the build settings. Keep it the same in both workflows.
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" \
+            | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Install create-dmg
+        run: brew install create-dmg
 
       - name: Import Developer ID certificate
         env:
@@ -170,7 +183,7 @@ jobs:
             | xargs -0 -I{} sh -c 'printf "%s\n  " "{}"; codesign -d --verbose=2 "{}" 2>&1 | grep -E "flags=|Authority=Developer" | tr "\n" " "; echo' \
             || true
           echo "--- entitlements ---"
-          codesign -d --entitlements :- "$APP" 2>&1 || true
+          codesign -d --entitlements - --xml "$APP" 2>&1 || true
 
       # AFTER the re-sign, and that ordering is the whole point. The DMG is a snapshot:
       # once it is built, changing the staged app changes nothing inside it. The first
@@ -299,15 +312,10 @@ jobs:
 
       - name: Attest build provenance
         # NEVER BLOCKS THE RELEASE. Provenance is a supply-chain nicety; the notarized DMG
-        # and the update feed are the product, and they must not be held hostage to it.
-        #
-        # It fails on this repo today because artifact attestations are not available for
-        # PRIVATE repositories outside GitHub Enterprise Cloud, and the private repo is
-        # exactly where the pipeline is being shaken out. Left blocking, it stopped the
-        # appcast and the publish, which are the two steps the whole exercise exists to
-        # test. On the public repo it will simply start working and attach.
+        # and the update feed are the product, and they must not be held hostage to it. So look
+        # after a release whether it is there: `gh attestation verify` in the README needs it.
         continue-on-error: true
-        uses: actions/attest-build-provenance@v1
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: ${{ env.DMG }}
 
@@ -419,7 +427,19 @@ jobs:
           # design, and is exactly what every client checks against the public key.
           cat "$RUNNER_TEMP/appcast.xml"
 
+      - name: Publish Release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          files: |
+            ${{ env.DMG }}
+            ${{ runner.temp }}/checksums.txt
+            ${{ runner.temp }}/appcast.xml
+          generate_release_notes: true
+
       # Keeps the Homebrew cask in step with the release that just published.
+      #
+      # AFTER publishing, so that the cask never points at a DMG that is not there. It used to
+      # come before, and a failed publish would have broken `brew install` for everybody.
       #
       # This was a manual edit after every tag, and it drifted exactly as you would expect:
       # by 1.0.14 the app on disk was 1.0.14, Homebrew's record said 1.0.12 and the cask
@@ -494,12 +514,3 @@ jobs:
             echo "::error::Cask update failed with HTTP $CODE"; cat resp.json; exit 1
           fi
           echo "cask updated"
-
-      - name: Publish Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            ${{ env.DMG }}
-            ${{ runner.temp }}/checksums.txt
-            ${{ runner.temp }}/appcast.xml
-          generate_release_notes: true

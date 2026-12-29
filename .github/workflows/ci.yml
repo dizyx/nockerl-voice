@@ -40,7 +40,7 @@ jobs:
       SCHEME: NockerlVoice      # the PRODUCTION scheme ('s NockerlVoice-Dev is NOT built here)
       CONFIG: Debug             # production Debug config (fast, assertions on; matches the scheme's test action)
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # RESTORED. This step was deleted by accident while removing the prose gate, and
       # every push failed from that moment on with "xcodebuild: error: Unable to read
@@ -74,8 +74,16 @@ jobs:
           fi
           echo "No conflict markers."
 
-      - name: Install tools
-        run: brew install xcodegen
+      - name: Install XcodeGen 2.49.1
+        # A FIXED version with its checksum, like everything else in this build. XcodeGen writes the
+        # project file, and with it the build settings. Keep it the same in both workflows.
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" \
+            | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
         run: xcodegen generate

@@ -109,6 +109,7 @@ targets:
       path: NockerlVoice/Info.plist
       properties:
         LSUIElement: true          # menu-bar only, no dock icon
+        LSApplicationCategoryType: public.app-category.productivity
         # Bound to a build setting so the Dev config can display "Nockerl Voice Dev"
         # while Debug/Release keep "Nockerl Voice" (the base value, unchanged). The info:
         # block itself is generated once and is not per-config, so the name must come from
