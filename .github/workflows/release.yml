@@ -23,6 +23,9 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  # Started by hand on a branch, this is a REHEARSAL. It builds, signs, notarizes and checks the app
+  # like a release, and publishes nothing. The steps that publish have an `if:` for that. Try every
+  # change to this file like that first.
   workflow_dispatch: {}
 
 permissions:
@@ -84,7 +87,8 @@ jobs:
         # The build number is the commit count, matching scripts/build-and-install.sh so a
         # locally built app and a released one are numbered on the same scale.
         run: |
-          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION=0.0.0; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -165,8 +169,16 @@ jobs:
             sign "$v/Updater.app"
           done
           sign "$FW"
-          # The app last, because everything above just changed underneath it.
-          sign "$APP"
+          # The app last, because everything above just changed underneath it. It has to KEEP ITS
+          # RIGHTS (entitlements), and signing something again drops them if nobody says so. That is
+          # how every release up to 1.0.20 lost them. Without the one for the microphone, macOS
+          # refuses it on every Mac that is new to the app, and does not even ask the user.
+          echo "  signing $APP"
+          codesign --force --timestamp --options=runtime --preserve-metadata=entitlements --sign "$SIGN_ID" "$APP"
+          if ! codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q com.apple.security.device.audio-input; then
+            echo "::error::The signed app has no right to the microphone. See the entitlements in project.yml." >&2
+            exit 1
+          fi
 
       # Signing inventory, printed BEFORE the submission rather than guessed at after it.
       # Notarization rejects on nested code far more often than on the app's own
@@ -179,9 +191,10 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP" || true
           echo "--- nested code, with the flags notarization actually checks ---"
           # runtime = hardened runtime, which every executable must carry.
-          find "$APP" -type f \( -perm -u+x -o -name "*.dylib" \) -print0 2>/dev/null \
-            | xargs -0 -I{} sh -c 'printf "%s\n  " "{}"; codesign -d --verbose=2 "{}" 2>&1 | grep -E "flags=|Authority=Developer" | tr "\n" " "; echo' \
-            || true
+          find "$APP" -type f \( -perm -u+x -o -name "*.dylib" \) -print0 | while IFS= read -r -d '' FILE; do
+            echo "${FILE#"$APP"/}"
+            echo "  $(codesign -d --verbose=2 "$FILE" 2>&1 | grep -E 'flags=|Authority=Developer' | tr '\n' ' ')"
+          done
           echo "--- entitlements ---"
           codesign -d --entitlements - --xml "$APP" 2>&1 || true
 
@@ -306,11 +319,17 @@ jobs:
           # Prove the shipped artefact passes the check a user's machine makes.
           spctl -a -vvv -t install "$DMG"
 
+      # The last look before anything is published: does it work for somebody who has never had it?
+      # This machine is new for every run, so it can tell, and a Mac that already has the app can't.
+      - name: First run on a Mac that has never seen the app
+        run: scripts/first-run/check.sh "$DMG"
+
       - name: Checksums
         run: |
           cd "$RUNNER_TEMP" && shasum -a 256 "$(basename "$DMG")" | tee checksums.txt
 
       - name: Attest build provenance
+        if: github.ref_type == 'tag'
         # NEVER BLOCKS THE RELEASE. Provenance is a supply-chain nicety; the notarized DMG
         # and the update feed are the product, and they must not be held hostage to it. So look
         # after a release whether it is there: `gh attestation verify` in the README needs it.
@@ -428,6 +447,7 @@ jobs:
           cat "$RUNNER_TEMP/appcast.xml"
 
       - name: Publish Release
+        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: |
@@ -455,6 +475,7 @@ jobs:
       # fine-grained personal access token limited to dizyx/homebrew-tap with Contents:
       # read and write, and nothing else.
       - name: Update the Homebrew cask
+        if: github.ref_type == 'tag'
         continue-on-error: true
         env:
           TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}

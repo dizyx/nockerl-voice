@@ -170,6 +170,10 @@ targets:
       path: NockerlVoice/NockerlVoice.entitlements
       properties:
         com.apple.security.app-sandbox: false   # global hotkey + Accessibility paste need an un-sandboxed app
+        # Without this one, a RELEASE never gets the microphone on a Mac that is new to it. A release has
+        # the hardened runtime, and there macOS refuses at once, without asking the user, unless the app
+        # carries this right. A local build has no hardened runtime, so there it works either way.
+        com.apple.security.device.audio-input: true
   NockerlVoiceTests:
     type: bundle.unit-test
     platform: macOS

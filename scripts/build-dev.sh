@@ -12,6 +12,11 @@
 #   first-run can be tested without wiping the grants or data on the real
 #   production install.
 #
+# WHAT IT CANNOT SHOW
+#   Whether a RELEASE gets its permissions. A release has the hardened runtime and this build does
+#   not, and with it macOS is stricter: it refused the microphone to every release up to 1.0.20,
+#   while a build like this one worked. scripts/first-run/check.sh looks at that, in every release.
+#
 # ⚠️  HISTORY-STORE ISOLATION IS A PRECONDITION FOR RUNNING THIS BUILD
 #   The app is non-sandboxed, so SwiftData's DEFAULT history store is NOT inside a
 #   per-bundle-id container: every build that opens the default store opens the SAME
