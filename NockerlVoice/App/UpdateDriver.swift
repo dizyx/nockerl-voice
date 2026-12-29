@@ -83,13 +83,22 @@ final class UpdateModel: ObservableObject {
     /// session is already over and no reply is held. Calling it would have silently done
     /// nothing, which is the same dead end this whole file was written to remove. A real
     /// check re-runs the flow with a live reply behind it.
+    ///
+    /// The yes has to SURVIVE that check. It used to be forgotten: Sparkle found the version
+    /// again, asked again, and the row went back to "Update to ..." as if nobody had pressed
+    /// Install. Everybody had to press it twice, for every update.
     func install() {
         if updateChoiceReply != nil || installReply != nil {
             respond(.install)
         } else {
+            if case .available(let version) = phase { agreedVersion = version }
             Updater.shared.openDiscoveredUpdate()
         }
     }
+
+    /// The version the user has said yes to, while the check that has to ask Sparkle for it
+    /// again is still running. Only ever good for this one version and this one check.
+    fileprivate var agreedVersion: String?
 
     /// The user said Later. Clears the sticky discovery too, because "not now" means the
     /// row should go away rather than reappear the moment the session ends.
@@ -267,6 +276,14 @@ final class NockerlUpdateDriver: NSObject, SPUUserDriver {
             return
         }
 
+        // They have already pressed Install for exactly this version, and this check only ran to
+        // get a reply that can say so. A different version is a new question.
+        if model.agreedVersion == version {
+            model.agreedVersion = nil
+            reply(.install)
+            return
+        }
+
         // The user asked, so hold the reply until they answer in our panel.
         model.updateChoiceReply = reply
         present(.available(version: version))
@@ -346,6 +363,7 @@ final class NockerlUpdateDriver: NSObject, SPUUserDriver {
         // Sparkle is tearing the session down. Release anything still held so the updater can
         // never be left waiting on a reply that will not come.
         model.drainPendingReplies()
+        model.agreedVersion = nil
         // A background discovery SURVIVES this. Sparkle ends the session immediately after
         // reporting a found update, and resetting to idle here is what made the row flash
         // and disappear: the log showed FOUND and then "session dismissed" one line later.
