@@ -419,12 +419,9 @@ private struct StyleRow: View {
     @ViewBuilder
     private func promptArea(_ palette: NockerlPalette) -> some View {
         VStack(alignment: .leading, spacing: NockerlSpace.space1) {
-            // An EYEBROW, so uppercase and on the dedicated `.eyebrow` role. Eyebrows are
-            // the sanctioned second uppercase in this type system (the framework's own
-            // NockerlGroupHeader renders "BUILT-IN" and "YOUR STYLES" through the same
-            // role, via the design laws' eyebrow exception). The eyebrow role also carries
-            // neutral 0em tracking rather than the button's tightening, which would
-            // over-condense an overline this small.
+            // A SMALL HEADING, which is the one place where this type system uses capitals.
+            // The framework's own NockerlGroupHeader renders "BUILT-IN" and "YOUR STYLES"
+            // through the same `.eyebrow` role.
             //
             // `onCardMuted` rather than GroupHeader's `onCanvasMuted`, because this one
             // sits on a card.

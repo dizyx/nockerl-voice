@@ -46,10 +46,16 @@ settings:
 # NockerlDesign is the shared design-system package, consumed as a versioned
 # dependency from its public repository. SwiftPM resolves it on the first build,
 # so no sibling checkout is needed. Bump the version here to take a new release.
+#
+# EXACT, not `from:`. The generated project is git-ignored and so is Package.resolved, so
+# nothing else records which version a build used. With `from:`, CI and the release
+# workflow took whatever was newest that day while a Mac kept the version it had resolved
+# first, so the app that was tested and the app that shipped could look different. With an
+# exact version, a commit builds the same app everywhere.
 packages:
   NockerlDesign:
     url: https://github.com/dizyx/nockerl-design.git
-    from: "2.2.0"
+    exactVersion: "2.6.1"
   # LAME (libmp3lame) as a source-compiled SPM C target: macOS has no native MP3
   # encoder. Static-links into the app (notarization-clean). LGPL; satisfied by this
   # app being open-source. See THIRD-PARTY-LICENSES.md.

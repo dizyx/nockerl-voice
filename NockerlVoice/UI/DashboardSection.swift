@@ -243,12 +243,12 @@ struct DashboardSection: View {
 
     private var chartCard: some View {
         let palette = NockerlPalette.resolve(colorScheme)
-        // The deep-gradient stop is now the WIRED semantic slot:
-        // `palette.accentPrimaryDark` resolves to dark cyan.600 / light cyan.900:
-        // the SAME NockerlDarkColors/NockerlLightColors.accentPrimaryDark the interim
-        // scheme ternary read (rendered value unchanged), so the light gradient still
-        // reads two ramp steps (accentPrimary cyan.700 → cyan.900). Retires the
-        // hand-rolled ternary; the palette-slot gap is closed.
+        // The top of a bar. In the light theme the accent is one step deeper since
+        // NockerlDesign 2.4.0, which left it one step from `accentPrimaryDark`: too close
+        // for a gradient, so the bars went flat. `accentPrimaryHi` is the lighter end of a
+        // cyan fill and is exactly the cyan the bars started from before. The dark theme
+        // did not change, so it keeps its own.
+        let barTop = colorScheme == .dark ? palette.accentPrimary : palette.accentPrimaryHi
 
         // The chart card takes the same subtle diagonal
         // gradient as the tiles (pin NockerlCard.swift L73 `gradient: Bool = false`).
@@ -269,7 +269,7 @@ struct DashboardSection: View {
                         y: .value("Transcriptions", item.count)
                     )
                     .foregroundStyle(
-                        LinearGradient(colors: [palette.accentPrimary, palette.accentPrimaryDark],
+                        LinearGradient(colors: [barTop, palette.accentPrimaryDark],
                                        startPoint: .top, endPoint: .bottom)
                     )
                     .cornerRadius(NockerlRadius.track)
