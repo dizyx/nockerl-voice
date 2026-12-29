@@ -1,4 +1,4 @@
-"""A transcription server that gives everybody the same answer. Only check.sh uses it.
+"""A transcription server that gives everybody the same answer. Only first-run.sh uses it.
 
 usage: server.py <port> <answer> <file for the last request>
 """

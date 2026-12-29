@@ -1,5 +1,5 @@
 // Reads and operates the windows of a program from outside, like a person in front of the Mac.
-// Only check.sh uses it.
+// Only the checks in this folder use it.
 //
 //   ui read <bundle id>            writes down every text and every button in its windows
 //   ui press <bundle id> <button>  presses the last button with that name
@@ -37,7 +37,7 @@ func tapRightCommand() {
         event.type = .flagsChanged
         event.flags = isDown ? .maskCommand : []
         event.post(tap: .cghidEventTap)
-        usleep(60_000)
+        usleep(15_000)
     }
 }
 
@@ -51,7 +51,7 @@ case ("press", 3):
           AXUIElementPerformAction(button.element, kAXPressAction as CFString) == .success
     else { print("could not press \(name)"); exit(1) }
 case ("tap", 2):
-    for _ in 0..<(Int(words.last!) ?? 1) { tapRightCommand(); usleep(40_000) }
+    for _ in 0..<(Int(words.last!) ?? 1) { tapRightCommand(); usleep(30_000) }
 default:
     print("usage: ui read <bundle id> | ui press <bundle id> <button> | ui tap <times>"); exit(2)
 }

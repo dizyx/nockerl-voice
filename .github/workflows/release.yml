@@ -322,21 +322,11 @@ jobs:
       # The last look before anything is published: does it work for somebody who has never had it?
       # This machine is new for every run, so it can tell, and a Mac that already has the app can't.
       - name: First run on a Mac that has never seen the app
-        run: scripts/first-run/check.sh "$DMG"
+        run: scripts/release-check/first-run.sh "$DMG"
 
       - name: Checksums
         run: |
           cd "$RUNNER_TEMP" && shasum -a 256 "$(basename "$DMG")" | tee checksums.txt
-
-      - name: Attest build provenance
-        if: github.ref_type == 'tag'
-        # NEVER BLOCKS THE RELEASE. Provenance is a supply-chain nicety; the notarized DMG
-        # and the update feed are the product, and they must not be held hostage to it. So look
-        # after a release whether it is there: `gh attestation verify` in the README needs it.
-        continue-on-error: true
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: ${{ env.DMG }}
 
       # Sparkle's update feed. The shipped app polls SUFeedURL (see project.yml), so this
       # file has to exist and verify before a real SUPublicEDKey ever ships.
@@ -445,6 +435,22 @@ jobs:
           # Safe to print: an appcast carries no secret. The signature is public by
           # design, and is exactly what every client checks against the public key.
           cat "$RUNNER_TEMP/appcast.xml"
+
+      # The updater inside this release is what installs every release after it. If it is broken, no
+      # update can repair that. So this looks before anybody has it: from the version that is out now
+      # to this one, from this one to the next, and with a download that is not signed with our key.
+      - name: Update from the last version, and to the next one
+        run: scripts/release-check/update.sh "$DMG" "$RUNNER_TEMP/appcast.xml"
+
+      - name: Attest build provenance
+        if: github.ref_type == 'tag'
+        # NEVER BLOCKS THE RELEASE. Provenance is a supply-chain nicety; the notarized DMG
+        # and the update feed are the product, and they must not be held hostage to it. So look
+        # after a release whether it is there: `gh attestation verify` in the README needs it.
+        continue-on-error: true
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.DMG }}
 
       - name: Publish Release
         if: github.ref_type == 'tag'

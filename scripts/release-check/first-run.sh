@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# check.sh - can somebody who has never had this app dictate with it?
+# first-run.sh - can somebody who has never had this app dictate with it?
 #
 # Installs the app from the DMG of a release and does what a new user does: open it, allow the
 # microphone, switch on Accessibility, tap the right Command key twice, speak, and look for the
@@ -12,45 +12,15 @@
 # went unnoticed because a local build has no hardened runtime, and because a Mac that has allowed
 # the microphone once keeps that. Only a Mac that has never seen the app shows it.
 #
-# ONLY FOR A MACHINE OF GITHUB, which is new for every run. This puts the app into /Applications
-# and changes the permissions of macOS.
-#
-# Usage: scripts/first-run/check.sh <path to the .dmg>
-set -euo pipefail
+# Usage: scripts/release-check/first-run.sh <path to the .dmg>
+DMG="${1:?usage: first-run.sh <path to the .dmg>}"
+. "$(dirname "$0")/lib.sh"
 
-DMG="${1:?usage: check.sh <path to the .dmg>}"
-if [[ "${GITHUB_ACTIONS:-}" != true ]]; then
-  echo "error: this is only for a machine of GitHub. On yours it would replace the app you use." >&2
-  exit 1
-fi
-
-HERE="$(cd "$(dirname "$0")" && pwd)"
-WORK="$(mktemp -d)"
-UI="$WORK/ui"
-APP="/Applications/Nockerl Voice.app"
-ID=com.dizyx.nockerlvoice
 TEXT="Hello from a Mac that has never seen this app."
-
-swiftc "$HERE/ui.swift" -o "$UI"
 python3 "$HERE/server.py" 8099 "$TEXT" "$WORK/request" &
 SERVER=$!
 trap 'kill "$SERVER" 2>/dev/null || true; pkill -x "Nockerl Voice" || true; pkill -x TextEdit || true' EXIT
 
-# Tries a command for up to 30 seconds. If it never works, this is where the release stops.
-wait_for() {
-  local what="$1"; shift
-  for _ in $(seq 60); do
-    if "$@" >/dev/null 2>&1; then echo "  ok  $what"; return; fi
-    sleep 0.5
-  done
-  echo "::error::On a Mac that has never seen the app, this does not happen: $what"
-  echo "--- the windows of the app:"; "$UI" read "$ID" || true
-  echo "--- what macOS says about its permissions:"
-  sudo log show --last 3m --style compact --predicate 'process == "tccd"' 2>/dev/null | grep "$ID" | grep -E 'requires|denied' | cut -c1-300 | tail -5 || true
-  exit 1
-}
-shows() { "$UI" read "$1" | grep -qF -- "$2"; }
-hides() { "$UI" read "$1" | grep -q . && ! shows "$1" "$2"; }
 # The welcome window has one "Grant" button for each permission that is missing. After a "no" it
 # says "Open settings" instead, and that is never what we want to see here.
 missing_permissions() {
@@ -63,12 +33,13 @@ in_front() { lsappinfo info -only bundleid "$(lsappinfo front)" | grep -qF "$1";
 echo "Install, like after a download"
 # A browser marks what it downloads. Because of that mark, macOS checks the app and asks once
 # before it opens it, so this looks at the notarization, too. On a copy, the DMG stays as it is.
+MARK="$(printf '%x' "$(date +%s)");Safari;"
 cp "$DMG" "$WORK/download.dmg"
-xattr -w com.apple.quarantine "0081;$(printf '%x' "$(date +%s)");Safari;" "$WORK/download.dmg"
-mkdir "$WORK/image"
-hdiutil attach -quiet -nobrowse -readonly -mountpoint "$WORK/image" "$WORK/download.dmg"
-ditto "$WORK/image/Nockerl Voice.app" "$APP"
-hdiutil detach -quiet "$WORK/image"
+xattr -w com.apple.quarantine "0081;$MARK" "$WORK/download.dmg"
+install_from "$WORK/download.dmg"
+# The Finder and Homebrew add to the mark that somebody has put the app into its place. Without
+# that, macOS runs it from a hidden folder, where it can't update itself.
+xattr -w com.apple.quarantine "0181;$MARK" "$APP"
 wait_for "a transcription server answers" curl -fs http://127.0.0.1:8099/health
 defaults write "$ID" localEndpoint http://127.0.0.1:8099
 defaults write "$ID" defaultEngine custom
@@ -102,13 +73,18 @@ echo "Dictate"
 open -a TextEdit "$WORK/note.txt"
 wait_for "another app is in front" in_front com.apple.TextEdit
 sleep 2
-"$UI" tap 2
-sleep 1
+# Like a person who tries again when nothing happens. This machine is slow, and then the two taps
+# can be more than the 0.35 seconds apart that make a double tap.
+recording() { shows "$ID" "Recording, 0:"; }
+start_recording() { recording && return; "$UI" tap 2; sleep 1; recording; }
+stop_recording() { recording || return 0; "$UI" tap 1; sleep 1; ! recording; }
+wait_for "a double tap starts the recording" start_recording
 say "This is the first dictation on this Mac."
-"$UI" tap 1
+wait_for "a tap stops it" stop_recording
 wait_for "the text arrives in the other app" shows com.apple.TextEdit "$TEXT"
 wait_for "the server was sent a recording" test "$(stat -f%z "$WORK/request")" -gt 10000
 "$UI" press "$ID" History
 wait_for "the text is in the history" shows "$ID" "$TEXT"
+wait_for "it can look for updates" grep -q "up to date\|background check FOUND" "$HOME/Library/Logs/NockerlVoice/debug.log"
 
 echo "Somebody who has never had this app can dictate with it."
