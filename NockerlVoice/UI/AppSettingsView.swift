@@ -53,14 +53,10 @@ struct AppSettingsSection: View {
                             Text("Launch at login").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                             NockerlInfoTip(text: "Start Nockerl Voice automatically when you log in, so the dictation hotkey is always ready.")
                             Spacer()
-                            // Native Toggle keeps switch role/value/
-                            // keyboard; only the STYLE changes. SACRED binding chain
-                            // preserved verbatim: local mirror → settings.launchAtLogin
+                            // Keep this chain as it is: local mirror → settings.launchAtLogin
                             // write (SMAppService register/unregister, silent catch) →
                             // read-back, so a failed grant snaps the switch back.
-                            Toggle("", isOn: $launchAtLogin)
-                                .labelsHidden()
-                                .toggleStyle(.nockerl)
+                            NockerlToggle(isOn: $launchAtLogin, accessibilityLabel: "Launch at login")
                                 .onChange(of: launchAtLogin) { _, newValue in
                                     settings.launchAtLogin = newValue
                                     launchAtLogin = settings.launchAtLogin
@@ -77,9 +73,10 @@ struct AppSettingsSection: View {
                             // login: there the truth lives in SMAppService and needs a local
                             // mirror to snap back on a failed grant. Here SettingsStore IS the
                             // truth, and its didSet both persists and forwards to Sparkle.
-                            Toggle("", isOn: $settings.checkForUpdatesAutomatically)
-                                .labelsHidden()
-                                .toggleStyle(.nockerl)
+                            NockerlToggle(
+                                isOn: $settings.checkForUpdatesAutomatically,
+                                accessibilityLabel: "Check for updates automatically"
+                            )
                         }
                     }
                 }

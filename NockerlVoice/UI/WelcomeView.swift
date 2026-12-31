@@ -375,8 +375,8 @@ struct WelcomeView: View {
         }
     }
 
-    /// A labelled setting row with an info tip and the framework toggle. Native `Toggle`
-    /// keeps the switch role / value / keyboard; only the STYLE changes.
+    /// A labelled setting row with an info tip and the framework toggle. The label stands at
+    /// the other end of the row, so the switch gets it as its name for VoiceOver.
     private func toggleRow(label: String, tip: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: NockerlSpace.space2) {
             Text(label)
@@ -384,9 +384,7 @@ struct WelcomeView: View {
                 .foregroundStyle(palette.onCanvas)
             NockerlInfoTip(text: tip)
             Spacer()
-            Toggle("", isOn: isOn)
-                .labelsHidden()
-                .toggleStyle(.nockerl)
+            NockerlToggle(isOn: isOn, accessibilityLabel: label)
         }
     }
 

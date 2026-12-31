@@ -77,15 +77,16 @@ private struct SetAsDefaultCard: View {
                 HStack(spacing: 6) {
                     Text("Set as default").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                     Spacer()
-                    Toggle("", isOn: Binding(
-                        get: { settings.defaultEngine == engine },
-                        set: { on in
-                            if on { settings.setDefaultEngine(engine) }
-                            else if settings.isConfigured(engine.other) { settings.setDefaultEngine(engine.other) }
-                        }
-                    ))
-                    .labelsHidden()
-                    .toggleStyle(.nockerl)
+                    NockerlToggle(
+                        isOn: Binding(
+                            get: { settings.defaultEngine == engine },
+                            set: { on in
+                                if on { settings.setDefaultEngine(engine) }
+                                else if settings.isConfigured(engine.other) { settings.setDefaultEngine(engine.other) }
+                            }
+                        ),
+                        accessibilityLabel: "Set as default"
+                    )
                     .disabled(!configured)
                 }
             }
@@ -258,7 +259,7 @@ private struct ZDRToggleCard: View {
             HStack(spacing: 6) {
                 Text("Require zero data retention").nockerlType(.bodyMedium).foregroundStyle(palette.onCard)
                 Spacer()
-                Toggle("", isOn: $settings.requireZDR).labelsHidden().toggleStyle(.nockerl)
+                NockerlToggle(isOn: $settings.requireZDR, accessibilityLabel: "Require zero data retention")
             }
         }
     }
