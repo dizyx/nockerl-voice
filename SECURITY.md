@@ -34,10 +34,12 @@ vulnerability to live:
 - **The app is deliberately not sandboxed.** A system-wide keyboard tap and
   pasting into other applications are both impossible from inside the App Sandbox,
   so the app ships without it.
-- **A global keyboard event tap** (Input Monitoring) watches for the Right Command
-  hotkey and the few keys that drive the recording popup. It is intended to be
-  listen-only, to swallow no keystrokes, and to neither record nor transmit what
-  you type. A way to make it capture or leak more than that is a vulnerability.
+- **A global keyboard event tap** (Accessibility) watches for the Right Command
+  hotkey and the few keys that drive the recording popup. It holds back only
+  those few, and only while the popup needs them: Escape while you dictate, and
+  the up and down arrows, Return and Escape while the list of styles is open. It
+  neither records nor transmits what you type. A way to make it capture, hold
+  back or leak more than that is a vulnerability.
 - **Text insertion into the frontmost application** (Accessibility) synthesizes a
   paste and saves and restores the clipboard around it. Transcribed text reaching
   the wrong destination, or clipboard contents leaking or failing to restore, is a
@@ -52,8 +54,8 @@ Also of particular interest:
 
 ## What is out of scope
 
-- The app requesting Microphone, Input Monitoring, and Accessibility at all. All
-  three are required for it to function and are documented in the README.
+- The app requesting Microphone and Accessibility at all. Both are required for it
+  to function and are documented in the README.
 - Attacks that need physical access to an already unlocked Mac, or that need
   administrator rights you would have to grant first.
 - Vulnerabilities in third-party services such as OpenRouter, or in a custom

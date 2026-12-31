@@ -24,8 +24,13 @@ final class DictationController: ObservableObject {
     @Published private(set) var inputLevel: Float = 0
     @Published private(set) var hotkeyActive = false
 
-    /// Bumped every time `startHotkey()` FAILS to create the CGEvent tap, i.e. Input
-    /// Monitoring is missing or was revoked (macOS resets TCC on some updates, so a
+    /// How to dictate, or what is missing for it. The hotkey needs Accessibility, and nothing else.
+    var hotkeyHint: String {
+        hotkeyActive ? "Double-tap Right ⌘ to dictate" : "Enable Accessibility for the Right ⌘ hotkey"
+    }
+
+    /// Bumped every time `startHotkey()` FAILS to create the CGEvent tap, i.e.
+    /// Accessibility is missing or was revoked (macOS resets TCC on some updates, so a
     /// long-running install can lose the grant). A one-shot signal the menu-bar scene
     /// observes to surface the setup guidance instead of the hotkey dying silently
     /// State-driven off the actual tap result, not a first-run flag.
@@ -89,9 +94,7 @@ final class DictationController: ObservableObject {
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_400_000_000)
             guard let self else { return }
-            self.hud.showHint(self.hotkeyActive
-                ? "Double-tap Right ⌘ to dictate"
-                : "Enable Input Monitoring for the Right ⌘ hotkey")
+            self.hud.showHint(self.hotkeyHint)
         }
     }
 
@@ -100,7 +103,7 @@ final class DictationController: ObservableObject {
     func startHotkey() {
         hotkeyActive = monitor.start()
         if !hotkeyActive {
-            // The tap could not be created: Input Monitoring is missing/revoked, so
+            // The tap could not be created: Accessibility is missing/revoked, so
             // the Right ⌘ hotkey is dead. Surface the setup guidance rather than fail
             // silently. One-shot signal; the scene opens onboarding in response.
             permissionGuidanceRequestID &+= 1

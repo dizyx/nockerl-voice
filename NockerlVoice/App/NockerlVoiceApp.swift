@@ -180,7 +180,7 @@ private struct MenuBarLabel: View {
                 }
             }
             // Runtime hotkey-failure guidance: when `startHotkey()` cannot
-            // create the CGEvent tap AFTER launch (Input Monitoring revoked / TCC reset),
+            // create the CGEvent tap AFTER launch (Accessibility revoked / TCC reset),
             // the controller bumps `permissionGuidanceRequestID`; surface the SAME setup
             // window rather than let the hotkey stay silently dead. openWindow on an
             // already-open onboarding just refocuses it (idempotent, no loop, no nag).

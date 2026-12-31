@@ -16,7 +16,7 @@ labels: bug
 - macOS version:
 - Nockerl Voice version:
 - Transcription engine: OpenRouter, or a custom endpoint
-- Permissions granted (Microphone, Input Monitoring, Accessibility):
+- Permissions granted (Microphone, Accessibility):
 
 **If the hotkey is involved**
 

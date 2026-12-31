@@ -30,9 +30,7 @@ struct MenuBarContent: View {
         }
         .disabled(controller.status == .transcribing)
 
-        Text(controller.hotkeyActive
-             ? "Double-tap Right ⌘ to dictate"
-             : "Enable Input Monitoring for the Right ⌘ hotkey")
+        Text(controller.hotkeyHint)
             .font(.caption)
 
         if let error = controller.lastError {
