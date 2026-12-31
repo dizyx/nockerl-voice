@@ -53,7 +53,7 @@ struct WordCountChip: View {
                 .frame(width: 1, height: NockerlFontSize.size12)
             Text("\(count)")
                 .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
-                .foregroundColor(ink.opacity(0.75))
+                .foregroundColor(ink)
         }
         .padding(.horizontal, NockerlSpace.space3)
         .padding(.vertical, NockerlSpace.space2)
