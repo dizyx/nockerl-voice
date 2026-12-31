@@ -87,13 +87,11 @@ struct VocabularyView: View {
     private var addWordChip: some View {
         let palette = NockerlPalette.resolve(colorScheme)
         return HStack(spacing: NockerlSpace.space1) {
-            TextField("Add word", text: $newWordDraft)
-                .textFieldStyle(.plain)
+            InputField("Add word", text: $newWordDraft)
                 .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .frame(width: 120)
                 .focused($addWordFocused)
                 .onSubmit(commitNewWord)
-                .accessibilityLabel("Add word")
             Button(action: commitNewWord) {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: NockerlFontSize.size12))
@@ -157,8 +155,7 @@ struct VocabularyView: View {
                 if editingWord {
                     // Inline title edit, same affordance as the add rows: focused field,
                     // Enter (or ✓) saves, Esc (or ✕) cancels.
-                    TextField("Word", text: $wordDraft)
-                        .textFieldStyle(.plain)
+                    InputField("Word", text: $wordDraft)
                         .nockerlType(.titleMedium)
                         .foregroundStyle(palette.onCard)
                         .focused($editWordFocused)
@@ -280,8 +277,7 @@ private struct MisspellingEditor: View {
     private var addField: some View {
         let palette = NockerlPalette.resolve(colorScheme)
         return HStack(spacing: NockerlSpace.space1) {
-            TextField("Add misspelling", text: $newMisspelling)
-                .textFieldStyle(.plain)
+            InputField("Add misspelling", text: $newMisspelling)
                 .font(.nockerl(size: NockerlFontSize.size12, weight: .nockerlLabel))
                 .frame(width: 110)
                 .onSubmit(add)

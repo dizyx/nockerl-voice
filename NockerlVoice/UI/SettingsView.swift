@@ -134,8 +134,7 @@ private struct KeychainKeyField: View {
                 }
             } else {
                 HStack(spacing: NockerlSpace.space2) {
-                    SecureField(editing ? "New \(title)" : title, text: $keyInput)
-                        .textFieldStyle(.plain)
+                    InputField(editing ? "New \(title)" : title, text: $keyInput, isSecret: true)
                         .nockerlType(.bodyMedium)
                         .foregroundStyle(palette.onCanvas)
                         .nockerlFieldWell()
@@ -478,12 +477,12 @@ private struct EditableEndpointField: View {
         // row in the well, icons and all, is what made this box tall).
         HStack(spacing: NockerlSpace.space2) {
             if editing {
-                TextField(placeholder, text: $draft)
-                    .textFieldStyle(.plain)
+                InputField(placeholder, text: $draft)
                     .font(.nockerlMono(size: 13))
                     .foregroundStyle(palette.onCanvas)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onSubmit(save)
+                    .accessibilityLabel(editHelp)
                     .nockerlFieldWell()
                 NockerlDesign.NockerlIconButton(systemName: "checkmark", label: "Save", density: .compact, action: save)
                     .help("Save")

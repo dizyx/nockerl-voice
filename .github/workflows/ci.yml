@@ -74,6 +74,16 @@ jobs:
           fi
           echo "No conflict markers."
 
+      # macOS paints the gray words of an empty text field too faint to read, and takes no other
+      # color for them. InputField paints them itself.
+      - name: Check that every text field is an InputField
+        run: |
+          if git grep -nE '(^|[^A-Za-z])(TextField|SecureField)\(' -- NockerlVoice ':!NockerlVoice/UI/InputField.swift'; then
+            echo "::error::Nobody can read the gray words of a TextField or a SecureField. Take InputField." >&2
+            exit 1
+          fi
+          echo "Every text field is an InputField."
+
       - name: Install XcodeGen 2.49.1
         # A FIXED version with its checksum, like everything else in this build. XcodeGen writes the
         # project file, and with it the build settings. Keep it the same in both workflows.

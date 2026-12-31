@@ -307,8 +307,7 @@ private struct StyleRow: View {
     private func titleArea(_ palette: NockerlPalette) -> some View {
         if showsEditUI {
             // Same input treatment as the API key row: plain field style in a field well.
-            TextField("Style name", text: $nameDraft)
-                .textFieldStyle(.plain)
+            InputField("Style name", text: $nameDraft)
                 .nockerlType(.bodyMedium)
                 .foregroundStyle(palette.onCard)
                 .nockerlFieldWell()

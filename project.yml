@@ -180,6 +180,8 @@ targets:
     dependencies:
       - package: swift-lame       # AudioEncoder (compiled into the test bundle) imports lame
         product: lame
+      - package: NockerlDesign    # InputField takes its colors from it
+        product: NockerlDesign
     sources:
       - path: NockerlVoiceTests
       - path: NockerlVoice/Transcription    # compile code-under-test into the (non-hosted) test bundle
@@ -194,6 +196,7 @@ targets:
       - path: NockerlVoice/Hotkey
       - path: NockerlVoice/Settings
       - path: NockerlVoice/Insertion    # TextInserter (AppKit-only, no app-internal deps): clipboard/degradation tests
+      - path: NockerlVoice/UI/InputField.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: "YES"      # test bundles need an auto-generated Info.plist
