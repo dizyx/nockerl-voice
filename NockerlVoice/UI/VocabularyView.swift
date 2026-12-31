@@ -101,8 +101,7 @@ struct VocabularyView: View {
             .accessibilityLabel("Save word")
         }
         .padding(.horizontal, NockerlSpace.space3).padding(.vertical, NockerlSpace.space2)
-        .background(palette.canvasAlt, in: Capsule())
-        .overlay(Capsule().strokeBorder(palette.cardHairline))
+        .grayPill(palette)
     }
 
     // MARK: - Bottom: selected-word detail card
@@ -290,8 +289,7 @@ private struct MisspellingEditor: View {
             .accessibilityLabel("Add misspelling")
         }
         .padding(.horizontal, NockerlSpace.space3).padding(.vertical, NockerlSpace.space2)
-        .background(palette.canvasAlt, in: Capsule())
-        .overlay(Capsule().strokeBorder(palette.cardHairline))
+        .grayPill(palette)
     }
 
     private func add() {
@@ -332,7 +330,19 @@ private struct MisspellingChip: View {
         }
         .padding(.horizontal, NockerlSpace.space3)
         .padding(.vertical, NockerlSpace.space2)
-        .background(palette.canvasAlt, in: Capsule(style: .continuous))
-        .overlay(Capsule(style: .continuous).strokeBorder(palette.cardHairline))
+        .grayPill(palette)
+    }
+}
+
+// MARK: - The gray pill
+
+private extension View {
+    /// The pill around "Add word", "Add misspelling" and every misspelling.
+    ///
+    /// The thin line lies on top, so it lets clicks through. Up to macOS 26 it takes the ones in the
+    /// exact middle of its height, and the field below never gets the cursor.
+    func grayPill(_ palette: NockerlPalette) -> some View {
+        background(palette.canvasAlt, in: Capsule())
+            .overlay(Capsule().strokeBorder(palette.cardHairline).allowsHitTesting(false))
     }
 }
