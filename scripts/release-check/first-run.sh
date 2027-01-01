@@ -60,7 +60,9 @@ wait_for "a transcription server answers" curl -fs http://127.0.0.1:8099/health
 defaults write "$ID" localEndpoint http://127.0.0.1:8099
 defaults write "$ID" defaultEngine custom
 open "$APP" &   # comes back when somebody has answered the question
-wait_for "macOS has checked the app" shows com.apple.coreservices.uiagent "Apple checked it for malicious software and none was detected"
+# macOS looks through the whole app before it asks. That takes two seconds, but 45 on a virtual Intel
+# machine, and more than two minutes once.
+TRIES=240 wait_for "macOS has checked the app" shows com.apple.coreservices.uiagent "Apple checked it for malicious software and none was detected"
 "$UI" press com.apple.coreservices.uiagent Open
 
 echo "Allow the microphone"

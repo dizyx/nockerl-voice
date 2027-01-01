@@ -18,15 +18,17 @@ APP="/Applications/Nockerl Voice.app"
 ID=com.dizyx.nockerlvoice
 swiftc "$HERE/ui.swift" -o "$UI"
 
-# Tries a command for up to 30 seconds. If it never works, this is where the release stops.
+# Tries a command 60 times, which is at least 30 seconds, or as often as TRIES says. If it never
+# works, this is where the release stops.
 wait_for() {
   local what="$1"; shift
-  for _ in $(seq 60); do
+  for _ in $(seq "${TRIES:-60}"); do
     if "$@" >/dev/null 2>&1; then echo "  ok  $what"; return; fi
     sleep 0.5
   done
   echo "::error::This does not happen: $what"
   echo "--- the windows of the app:"; "$UI" read "$ID" || true
+  echo "--- the questions of macOS:"; "$UI" read com.apple.coreservices.uiagent || true
   echo "--- its log:"; tail -20 "$HOME/Library/Logs/NockerlVoice/debug.log" || true
   echo "--- what macOS says about its permissions:"
   sudo log show --last 3m --style compact --predicate 'process == "tccd"' 2>/dev/null \
