@@ -50,6 +50,9 @@ struct DashboardView: View {
                 detail
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            // Everything here stands right on the triangles, until a card takes that back for what
+            // is in it. A field on them is darker than they are, and a button with an edge is solid.
+            .environment(\.nockerlOnTriangles, true)
             // Flow up under the (hidden) title bar so the background and sidebar
             // run to the very top, with the traffic lights floating over them.
             .ignoresSafeArea(.container, edges: .top)

@@ -101,7 +101,7 @@ struct VocabularyView: View {
             .accessibilityLabel("Save word")
         }
         .padding(.horizontal, NockerlSpace.space3).padding(.vertical, NockerlSpace.space2)
-        .grayPill(palette)
+        .modifier(GrayPill())
     }
 
     // MARK: - Bottom: selected-word detail card
@@ -289,7 +289,7 @@ private struct MisspellingEditor: View {
             .accessibilityLabel("Add misspelling")
         }
         .padding(.horizontal, NockerlSpace.space3).padding(.vertical, NockerlSpace.space2)
-        .grayPill(palette)
+        .modifier(GrayPill())
     }
 
     private func add() {
@@ -330,19 +330,23 @@ private struct MisspellingChip: View {
         }
         .padding(.horizontal, NockerlSpace.space3)
         .padding(.vertical, NockerlSpace.space2)
-        .grayPill(palette)
+        .modifier(GrayPill())
     }
 }
 
 // MARK: - The gray pill
 
-private extension View {
-    /// The pill around "Add word", "Add misspelling" and every misspelling.
-    ///
-    /// The thin line lies on top, so it lets clicks through. Up to macOS 26 it takes the ones in the
-    /// exact middle of its height, and the field below never gets the cursor.
-    func grayPill(_ palette: NockerlPalette) -> some View {
-        background(palette.canvasAlt, in: Capsule())
+/// The pill around "Add word", "Add misspelling" and every misspelling, sunken like every field.
+private struct GrayPill: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.nockerlOnTriangles) private var onTriangles
+
+    func body(content: Content) -> some View {
+        let palette = NockerlPalette.resolve(colorScheme)
+        content
+            .background(onTriangles ? palette.surfaceFacetField : palette.canvasAlt, in: Capsule())
+            // The thin line lies on top, so it lets clicks through. Up to macOS 26 it takes the ones
+            // in the exact middle of its height, and the field below never gets the cursor.
             .overlay(Capsule().strokeBorder(palette.cardHairline).allowsHitTesting(false))
     }
 }
