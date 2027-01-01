@@ -163,9 +163,9 @@ struct UpdateNavRow: View {
                 .nockerlType(.labelSmall)
                 .foregroundStyle(palette.onCanvasMuted)
             if let fraction {
-                ProgressView(value: max(0, min(1, fraction)))
-                    .progressViewStyle(.linear)
-                    .tint(palette.accentPrimary)
+                // The words above say the same to VoiceOver.
+                NockerlProgressBar(value: fraction, label: label)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, NockerlSpace.space3)
