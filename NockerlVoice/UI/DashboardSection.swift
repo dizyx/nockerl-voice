@@ -1,14 +1,16 @@
-import Charts
 import NockerlDesign
 import SwiftData
 import SwiftUI
 
-/// Dashboard / overview pane: at-a-glance metrics + a transcriptions-over-time chart,
-/// over the animated facet background.
+/// Dashboard / overview pane: at-a-glance metrics, and the last 30 days as mountains, over the
+/// animated facet background.
 struct DashboardSection: View {
     @Query private var records: [TranscriptionRecord]
     @ObservedObject private var settings = SettingsStore.shared
     @Environment(\.colorScheme) private var colorScheme
+    /// The graph ends with "Today", and a new day can begin while the page is open, or while its
+    /// window is closed.
+    @State private var now = Date()
 
     /// Whether either transcription route is set up. Both count: a local endpoint is as
     /// valid a configuration as a hosted key, and saying only "add an API key" would send
@@ -19,18 +21,6 @@ struct DashboardSection: View {
         records.reduce(0) { $0 + $1.text.split { $0.isWhitespace }.count }
     }
     private var durations: [Double] { records.map(\.durationSec).filter { $0 > 0.1 } }
-    private var average: Double { durations.isEmpty ? 0 : durations.reduce(0, +) / Double(durations.count) }
-
-    /// Per-day transcription counts for the last 30 days.
-    private var dailyCounts: [DayCount] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: records) { calendar.startOfDay(for: $0.createdAt) }
-        let today = calendar.startOfDay(for: Date())
-        return (0..<30).reversed().map { offset in
-            let day = calendar.date(byAdding: .day, value: -offset, to: today) ?? today
-            return DayCount(date: day, count: grouped[day]?.count ?? 0)
-        }
-    }
 
     private let columns = [
         GridItem(.flexible(), spacing: NockerlSpace.space3),
@@ -241,68 +231,48 @@ struct DashboardSection: View {
         }
     }
 
+    /// The last 30 days as the mountains of the logo. The highest day has its number, and every other
+    /// one says its own under the mouse and to VoiceOver.
     private var chartCard: some View {
         let palette = NockerlPalette.resolve(colorScheme)
-        // The top of a bar. In the light theme the accent is one step deeper since
-        // NockerlDesign 2.4.0, which left it one step from `accentPrimaryDark`: too close
-        // for a gradient, so the bars went flat. `accentPrimaryHi` is the lighter end of a
-        // cyan fill and is exactly the cyan the bars started from before. The dark theme
-        // did not change, so it keeps its own.
-        let barTop = colorScheme == .dark ? palette.accentPrimary : palette.accentPrimaryHi
-
-        // The chart card takes the same subtle diagonal
-        // gradient as the tiles (pin NockerlCard.swift L73 `gradient: Bool = false`).
-        // Default false = byte-identical flat fill.
+        let days = LastDays.peaks(of: records.map(\.createdAt), now: now)
+        let sum = Int(days.reduce(0) { $0 + $1.value })
+        // The same subtle diagonal gradient as the tiles.
         return NockerlCard(elevation: .level2, gradient: true) {
             VStack(alignment: .leading, spacing: NockerlSpace.space2) {
-                // The same role as the label of a stat card, so the chart header reads as a peer
-                // of the tiles above it. "last 30 days" dropped: the x-axis says so.
+                // The same role as the label of a stat card, so it reads as a peer of the tiles above.
                 Text("Transcriptions")
                     .nockerlType(.eyebrow)
                     .textCase(.uppercase)
                     .foregroundStyle(palette.onCardMuted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // On the line of the title, and without a part in its height. A large sum of its
+                    // own above the graph has no room: the page would run out of the window.
+                    .overlay(alignment: .trailingFirstTextBaseline) {
+                        HStack(alignment: .firstTextBaseline, spacing: NockerlSpace.space1) {
+                            Text(sum.formatted())
+                                .nockerlType(.bodyMedium)
+                                .foregroundStyle(palette.onCard)
+                            Text("in 30 days")
+                                .nockerlType(.bodySmall)
+                                .foregroundStyle(palette.onCardMuted)
+                        }
+                        .fixedSize()
+                        .accessibilityElement(children: .combine)
+                    }
 
-                Chart(dailyCounts) { item in
-                    BarMark(
-                        x: .value("Day", item.date, unit: .day),
-                        y: .value("Transcriptions", item.count)
-                    )
-                    .foregroundStyle(
-                        LinearGradient(colors: [barTop, palette.accentPrimaryDark],
-                                       startPoint: .top, endPoint: .bottom)
-                    )
-                    .cornerRadius(NockerlRadius.track)
-                }
-                // 108 → 156. The window is a fixed 880×600 (DashboardView), and at 108 the
-                // page ended roughly 60pt short of the bottom, so the chart was small AND
-                // the screen looked unfinished. The extra 48 spends most of that gap and
-                // leaves about 12pt of slack.
-                //
-                // The old fit math here budgeted for a Most Frequent Words card that could
-                // collapse to a single chip row. It no longer can: that card reserves two
-                // rows so its height stops moving with how much the user has dictated,
-                // which is what makes a fixed chart height safe to tune against.
-                //
-                // FLEXIBLE, with a floor. The chart is the one element here that reads
-                // fine across a range of heights, so it is the right place to absorb the
-                // slack: it grows into a sparse dashboard and gives way when the words card
-                // wraps to a third row. The floor stops it collapsing to a sliver if
-                // everything above it grows at once.
-                .frame(minHeight: 110, maxHeight: .infinity)
-                .chartXAxis {
-                    AxisMarks(values: .stride(by: .day, count: 6)) {
-                        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                            .foregroundStyle(palette.onCardMuted)
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading) {
-                        AxisGridLine().foregroundStyle(palette.cardHairline)
-                        AxisValueLabel().foregroundStyle(palette.onCardMuted)
-                    }
-                }
+                // FLEXIBLE, with a floor. The graph is the one element here that reads fine across
+                // a range of heights, so it is the right place to absorb the slack: it grows into a
+                // sparse dashboard and gives way when the words card wraps to a third row. The floor
+                // stops it collapsing to a sliver if everything above it grows at once.
+                NockerlPeakChart(peaks: days, accessibilityLabel: "Transcriptions of the last 30 days")
+                    .frame(minHeight: 110, maxHeight: .infinity)
             }
             .padding(NockerlSpace.space4)
+        }
+        .onAppear { now = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            now = Date()
         }
     }
 
@@ -311,11 +281,4 @@ struct DashboardSection: View {
         if total < 60 { return "\(total)s" }
         return "\(total / 60)m \(total % 60)s"
     }
-
-}
-
-private struct DayCount: Identifiable {
-    let date: Date
-    let count: Int
-    var id: Date { date }
 }

@@ -197,6 +197,7 @@ targets:
       - path: NockerlVoice/Settings
       - path: NockerlVoice/Insertion    # TextInserter (AppKit-only, no app-internal deps): clipboard/degradation tests
       - path: NockerlVoice/UI/InputField.swift
+      - path: NockerlVoice/UI/LastDays.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: "YES"      # test bundles need an auto-generated Info.plist
