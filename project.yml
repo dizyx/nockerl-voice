@@ -198,6 +198,9 @@ targets:
       - path: NockerlVoice/Insertion    # TextInserter (AppKit-only, no app-internal deps): clipboard/degradation tests
       - path: NockerlVoice/UI/InputField.swift
       - path: NockerlVoice/UI/LastDays.swift
+      - path: NockerlVoice/UI/AppSettingsView.swift    # does it fit into the window?
+      - path: NockerlVoice/UI/SectionTitle.swift
+      - path: NockerlVoice/App/AppVersion.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: "YES"      # test bundles need an auto-generated Info.plist

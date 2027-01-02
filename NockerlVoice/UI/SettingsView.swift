@@ -37,7 +37,6 @@ struct TranscriptionSection: View {
                 }
             }
             .padding(NockerlSpace.space6)
-            .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             // No elastic bounce when the content already fits, which on this fixed
             // 880x600 window is almost always the case. The ScrollView is the ROOT of this
