@@ -55,7 +55,7 @@ settings:
 packages:
   NockerlDesign:
     url: https://github.com/dizyx/nockerl-design.git
-    exactVersion: "2.22.0"
+    exactVersion: "2.23.1"
   # LAME (libmp3lame) as a source-compiled SPM C target: macOS has no native MP3
   # encoder. Static-links into the app (notarization-clean). LGPL; satisfied by this
   # app being open-source. See THIRD-PARTY-LICENSES.md.
