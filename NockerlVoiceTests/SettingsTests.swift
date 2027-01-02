@@ -1,3 +1,4 @@
+import NockerlDesign
 import XCTest
 
 @MainActor
@@ -23,6 +24,17 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(second.terms.count, 1)
         XCTAssertEqual(second.terms.first?.word, "Foo")
         XCTAssertEqual(second.terms.first?.misspellings, ["fou"])
+    }
+
+    func testGroundIsSavedAndAnUnknownOneGivesPlates() {
+        let defaults = ephemeralDefaults()
+        let first = SettingsStore(defaults: defaults)
+        XCTAssertEqual(first.ground, .plates)   // nobody has chosen yet
+        first.ground = .mountains
+        XCTAssertEqual(SettingsStore(defaults: defaults).ground, .mountains)
+
+        defaults.set("a ground that no longer exists", forKey: "ground")
+        XCTAssertEqual(SettingsStore(defaults: defaults).ground, .plates)
     }
 
     func testBuildPromptUsesCustomVocabulary() {

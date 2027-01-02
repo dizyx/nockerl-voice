@@ -19,11 +19,7 @@ struct AppSettingsSection: View {
                 // The setting groups live inside the recessed container well: the same
                 // `.nockerlWell(.container)` grammar as Styles/Vocabulary.
                 //
-                // The well HUGS its content (no `maxHeight: .infinity`). Styles and
-                // Vocabulary can fill the pane because their content genuinely grows; this
-                // screen is three short rows, and an infinite-height VStack hands the slack
-                // to its flexible children, which stretched the Appearance segmented
-                // control to fill the window. Hugging keeps every control its natural size.
+                // The well HUGS its content (no `maxHeight: .infinity`), and the page scrolls.
                 VStack(alignment: .leading, spacing: NockerlSpace.space3) {
                     NockerlFormSection("Appearance") {
                         // Same options/order/labels; onSelect performs the exact same
@@ -36,6 +32,14 @@ struct AppSettingsSection: View {
                             label: { $0.label },
                             onSelect: { settings.appearance = $0 }
                         )
+                    }
+
+                    // The grounds have a frame of their own, so they stand in the well beside the
+                    // cards and not in one. They are 568 points wide there, and from 560 on all
+                    // eight stand side by side. Narrower, they are a stack higher than the window.
+                    VStack(alignment: .leading, spacing: NockerlSpace.space2) {
+                        Text("BACKGROUND").nockerlType(.eyebrow).foregroundStyle(palette.onCardMuted)
+                        NockerlGroundChoice(selection: $settings.ground)
                     }
 
                     NockerlFormSection("Microphone") {
@@ -83,33 +87,20 @@ struct AppSettingsSection: View {
                 .padding(NockerlSpace.space3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .nockerlWell(.container)
+
+                // The last thing on the page. Muted and small: it is a reference you go looking
+                // for, never something competing with the settings.
+                Text(AppVersion.display)
+                    .nockerlType(.bodySmall)
+                    .foregroundStyle(palette.onCanvasMuted)
+                    .textSelection(.enabled)   // so a version can be copied into a bug report
+                    .accessibilityLabel("Version \(AppVersion.display)")
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(NockerlSpace.space6)
             // 640 has no size token: kept literal (same as views 03/04), listed.
             .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // No elastic bounce when the content already fits, which on this fixed 880x600
-        // window is almost always the case. The ScrollView is the ROOT of this section, and
-        // a root ScrollView on macOS rubber-bands under a trackpad even with nowhere to
-        // scroll to, so the page felt loose. Vocabulary, Styles and History never did that,
-        // because their roots are fixed VStacks with ScrollViews only around the one region
-        // that genuinely scrolls.
-        //
-        // `.basedOnSize` rather than deleting the ScrollView. Deleting it would clip
-        // anything that ever does overflow, and this page can: more microphones, larger
-        // accessibility text. Real scrolling stays, and only the empty bounce goes.
-        .scrollBounceBehavior(.basedOnSize)
-        // Pinned to the PANE's corner via an overlay rather than appended to the stack, so
-        // it stays put instead of riding under the well and scrolling away. Muted and small:
-        // it is a reference you go looking for, never something competing with the settings.
-        .overlay(alignment: .bottomTrailing) {
-            Text(AppVersion.display)
-                .nockerlType(.bodySmall)
-                .foregroundStyle(palette.onCanvasMuted)
-                .textSelection(.enabled)   // so a version can be copied into a bug report
-                .padding(NockerlSpace.space6)
-                .accessibilityLabel("Version \(AppVersion.display)")
         }
     }
 

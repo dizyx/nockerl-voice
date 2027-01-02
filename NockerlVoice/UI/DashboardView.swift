@@ -1,4 +1,3 @@
-import AppKit
 import NockerlDesign
 import SwiftUI
 
@@ -16,10 +15,6 @@ struct DashboardView: View {
     @ObservedObject private var router = DashboardRouter.shared
     @ObservedObject private var settings = SettingsStore.shared
     @StateObject private var systemAppearance = NockerlSystemAppearance()
-    /// Freezes the faceted background (0 CPU) whenever the app has NO visible window:
-    /// occluded behind another app, or minimized. Driven by NSApp.occlusionState (v1.14.0
-    /// `paused` param). The 20fps cap covers the visible case; this covers the hidden case.
-    @State private var backgroundPaused = false
 
     /// Ratified sidebar width: `NockerlSize.containerXs` (216pt, the exact value
     /// this sidebar already used).
@@ -41,8 +36,9 @@ struct DashboardView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // One geometric background behind EVERYTHING, edge to edge.
-            NockerlFacetedBackground(paused: backgroundPaused)
+            // One geometric background behind EVERYTHING, edge to edge. It draws nothing while the
+            // window is closed, covered or minimized, and comes to rest when nobody does anything.
+            NockerlFacetedBackground()
                 .ignoresSafeArea()
 
             HStack(spacing: 0) {
@@ -61,17 +57,11 @@ struct DashboardView: View {
         // what actually sets the window's dimensions. A minimum let the window grow without
         // limit, which is the defect this closes. Matches the scene's `.defaultSize`.
         .frame(width: 880, height: 600)
+        .nockerlGround(settings.ground)
         .tint(palette.accentPrimary)
         // Concrete scheme (System resolved to the OS) so the content reliably
         // re-renders on switch: .preferredColorScheme(nil) left the window stuck.
         .preferredColorScheme(effectiveScheme)
-        // Pause the faceted background (0 CPU) when no Voice window is visible: occluded
-        // behind another app or minimized. NSApp.occlusionState flips on this notification;
-        // `.visible` present == the app has at least one on-screen window. (v1.14.0.)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeOcclusionStateNotification)) { _ in
-            backgroundPaused = !NSApp.occlusionState.contains(.visible)
-        }
-        .onAppear { backgroundPaused = !NSApp.occlusionState.contains(.visible) }
     }
 
     /// Translucent sidebar floating over the geometric background (Finder-like).

@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import NockerlDesign
 import ServiceManagement
 import SwiftUI
 
@@ -22,6 +23,8 @@ final class SettingsStore: ObservableObject {
     /// that write does not auto-promote OpenRouter to the default.
     private var isAutoSelectingProvider = false
     @Published var appearance: AppAppearance { didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) } }
+    /// What moves behind the window.
+    @Published var ground: NockerlGround { didSet { defaults.set(ground.id, forKey: Keys.ground) } }
     /// Microphone device UID to record from. Empty = system default input.
     @Published var selectedMicUID: String { didSet { defaults.set(selectedMicUID, forKey: Keys.selectedMicUID) } }
     @Published var terms: [VocabularyTerm] { didSet { saveTerms() } }
@@ -59,6 +62,7 @@ final class SettingsStore: ObservableObject {
         self.defaults = defaults
         localEndpoint = defaults.string(forKey: Keys.localEndpoint) ?? ""
         appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .dark
+        ground = NockerlGround.of(defaults.string(forKey: Keys.ground))   // Plates when nobody has chosen, or for an unknown one
         selectedMicUID = defaults.string(forKey: Keys.selectedMicUID) ?? ""
         terms = Self.loadTerms(from: defaults) ?? PromptBuilder.defaultTerms
         // Held in a local as well: `activeStyleID` below must be validated against the
@@ -308,6 +312,7 @@ final class SettingsStore: ObservableObject {
         static let defaultEngine = "defaultEngine"
         static let requireZDR = "requireZDR"
         static let appearance = "appearance"
+        static let ground = "ground"
         static let selectedMicUID = "selectedMicUID"
         static let terms = "vocabularyTerms"
         static let styles = "transcriptionStyles"
